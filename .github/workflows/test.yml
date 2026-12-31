@@ -1,0 +1,29 @@
+name: Offline Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline unit tests
+        run: python -B -m unittest discover -s skills/kv-code-review/tests -v
+      - name: Validate author allowlist
+        run: |
+          python -B -c "
+          import sys
+          sys.path.insert(0, 'skills/kv-code-review/scripts')
+          import pr_context
+          logins = pr_context._load_authors_file('skills/kv-code-review/knowledge/ucm-kvclient-authors.txt')
+          low = [x.lower() for x in logins]
+          assert logins, 'allowlist must not be empty'
+          assert len(low) == len(set(low)), 'duplicate entries in allowlist'
+          print(f'Validated {len(logins)} unique authors')
+          "

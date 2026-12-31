@@ -1,0 +1,37 @@
+# UCM kv_semantics / kvclient 重点检视作者白名单（每行一个 GitHub 登录名，忽略大小写与注释）
+# 用法：python3 scripts/pr_context.py ModelEngine-Group/unified-cache-management --include-authors-file knowledge/ucm-kvclient-authors.txt --exclude-author yumingyue624
+# 数据来源：develop / dev_kvclient / feature_26A_kvclient / feature_kvclient_1230_delivery / feature_nids_kvclient_1230_delivery / integration/kvclient_testtool（截至 2026-12-31）
+
+# --- 核心 KVClient / NIDS / Layout / 测试工具 ---
+aisakaki
+nrj868
+silveryshine
+liuchen-er
+Fengli5355
+yuanzhg078
+ayaka836
+Klein4062
+wusiqi-hh
+Crz-Willis
+zwj20000328-dotcom
+xiaotangyuan528
+AooooooA-C
+huwenbo328
+Shiqt233
+zhuanhao-wu
+
+# --- Agent / M800 视图与多命名空间快照 ---
+FilpRhythm
+BennidiG
+Dier-SZ
+ljw559godv
+zenvior88
+
+# --- Patch / 推理框架适配（如不需要审 patch/ 可注释掉） ---
+pyxyzc
+lisiG9
+Wwwzff
+
+# --- CODEOWNERS 补充（/kv_semantics & /ucm/store/asu 维护者） ---
+Infinite666
+han964

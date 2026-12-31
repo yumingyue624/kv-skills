@@ -1,0 +1,6 @@
+interface:
+  display_name: "KV 架构检视与自演化"
+  short_description: "面向多仓系统代码的证据驱动 PR 检视、反过度防御自检，以及基于回复与提交反馈的知识库演进"
+  default_prompt: "使用 $kv-code-review 巡查当前仓库最近 14 天开放的 PR，结合知识库契约筛选可核对的高价值问题，用自然地道的英文起草 PR 检视意见。"
+policy:
+  allow_implicit_invocation: true
