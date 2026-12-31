@@ -51,20 +51,23 @@ python3 scripts/pr_context.py ModelEngine-Group/unified-cache-management --inclu
 - **单纯的“代码风格 / 轻微过度防御”若不引发错误掩盖或契约失真（影响 < 2），不要发到公开 PR**，留给本地自检模式处理。
 - 评分与严重度标签仅作内部裁剪，**绝对不要出现在评论正文里**。
 
-## 4. 写出“人味”（自然英文同事口吻规范）
+## 4. 写出“人味”（简短自然英文规范）
 
-**所有面向 PR 作者的评论与提问正文默认使用英文**（除非用户明确要求中文）。把评论写成“一起维护开源仓的同行顺手帮你复现出一个坑”的样子：
-- **先给具体例子/数字/调用顺序**，让作者顺着步骤自己一眼看到哪一步坏了；再给改在哪个位置、为什么放这里更干净。
-- **碰到取决于部署约定或未明说的契约，直接用平实英文提问确认**，把“如果是 A 就补一句文档，如果是 B 就这样改”讲清楚，不要居高临下指教。
-- 亲自跑过模拟/单测时，自然地用第一人称说出实测数字和配置；只靠静态推导的不要假装跑过。
-- 批量巡查或同 PR 发多条时，**避免每条都套用同一开头**（不要通篇 `I suggest`、`Consider`、`You should`、`It seems`、`There is a potential issue`）。
-- **禁用 AI 英文套话**：不写 `Great PR!`、`Overall this looks clean`、`🔴 Blocker`、`Summary / Root Cause / Suggestion`、`Nice catch` 等机器人模板。
+**所有面向 PR 作者的评论与提问正文默认使用英文**（除非用户明确要求中文）。AI 味重最常见的原因不是用词，而是**太长、爱堆砌符号名自证、爱用括号和破折号写长难句**。必须遵守 5 条硬约束：
 
-参考语气（好例子）：
+1. **硬长度约束**：每条评论 **2–3 个短句，控制在 25–55 个英文词**（绝不超过 65 词）。能 1–2 句讲清就绝不写 3 句。
+2. **只讲因果，不复述代码原文**：作者比你熟自己的代码。只说「什么条件下会出什么问题 + 改哪里或确认什么」，**不要把调用链经过的一串函数名、文件名、测试名、行号全塞进正文**（单条评论里的反引号标识控制在 **≤ 3–4 个**）。
+3. **禁止内部取证过程外泄**：比如“为什么某个单测没测到”“某行做了什么”只在内部验证用，**不要写进评论正文**。
+4. **禁用 AI 标点与套话**：**禁用破折号 `—`、禁用长括号补充 `(...)`、禁用分号拼长句**；禁用 `Great PR!`、`Overall this looks clean`、`🔴 Blocker`、`Summary / Root Cause / Suggestion`；多条评论不要用同一开头（避免通篇 `I suggest`、`Consider`、`You should`）。
+5. **用短主谓宾直说**：碰到取决于契约/部署约定的情况，直接一句平实提问确认。
 
-> Reproducing the A5 / block size 128 / 3-layer config from the new test with the `FAKE` backend, writing only the 4 slices of `group:3` makes a query for `group:12` on the same block report a hit, and reading its first slice succeeds with 69,632 zero bytes. Because both groups share one file, `ExistsKey` only checks file existence. If `FAKE` is meant to validate group-level recovery, we should wait until all expected slices are written before reporting a hit; if only real ASU enforces this, noting the limitation in the `FAKE` deployment example would prevent treating partial blocks as valid cache.
+参考语气（好例子，注意字数与克制程度）：
 
-> Running the GLM-5.2 SGLang indexer layout with the simulated transport (78 slices of 8,448 B each), slice reads return 658,944 B while `exists_async` reports 678,656 B because the 77 inter-slice 512 B alignment gaps are included. Mooncake's whole-object read path checks the read size against the queried size, so those numbers won't match. Keeping the aligned ASU physical layout as-is, should `exists_async` return the sum of logical slice bytes instead?
+> When a host-only plugin implements `register_memory`, this staging buffer from `PinnedBufferPool` is passed to the plugin without being registered. Should we register/unregister it around the task, or are host-only plugins expected to accept unregistered host buffers?
+
+> `exists_async` currently includes the 512 B alignment padding between slices (678,656 B vs 658,944 B logical), which mismatches Mooncake's whole-object read size check. Should `exists_async` return only the sum of logical slice bytes while keeping the aligned storage layout?
+
+> `BatchGetExternalAsync` already returns an empty guard for empty keys. Could we call it directly and drop this outer empty check?
 
 ## 5. 交付与安全发表（三段式校验）
 
