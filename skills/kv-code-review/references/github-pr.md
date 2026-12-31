@@ -51,23 +51,27 @@ python3 scripts/pr_context.py ModelEngine-Group/unified-cache-management --inclu
 - **单纯的“代码风格 / 轻微过度防御”若不引发错误掩盖或契约失真（影响 < 2），不要发到公开 PR**，留给本地自检模式处理。
 - 评分与严重度标签仅作内部裁剪，**绝对不要出现在评论正文里**。
 
-## 4. 写出“人味”（简短自然英文规范）
+## 4. 写出“人味”（按复杂度自适应精简的英文规范）
 
-**所有面向 PR 作者的评论与提问正文默认使用英文**（除非用户明确要求中文）。AI 味重最常见的原因不是用词，而是**太长、爱堆砌符号名自证、爱用括号和破折号写长难句**。必须遵守 5 条硬约束：
+**所有面向 PR 作者的评论与提问正文默认使用英文**（除非用户明确要求中文）。核心原则：**能用一句话说清绝不写两句；只有不展开作者就看不懂的问题，才把关键步骤或数字写全。**
 
-1. **硬长度约束**：每条评论 **2–3 个短句，控制在 25–55 个英文词**（绝不超过 65 词）。能 1–2 句讲清就绝不写 3 句。
-2. **只讲因果，不复述代码原文**：作者比你熟自己的代码。只说「什么条件下会出什么问题 + 改哪里或确认什么」，**不要把调用链经过的一串函数名、文件名、测试名、行号全塞进正文**（单条评论里的反引号标识控制在 **≤ 3–4 个**）。
-3. **禁止内部取证过程外泄**：比如“为什么某个单测没测到”“某行做了什么”只在内部验证用，**不要写进评论正文**。
-4. **禁用 AI 标点与套话**：**禁用破折号 `—`、禁用长括号补充 `(...)`、禁用分号拼长句**；禁用 `Great PR!`、`Overall this looks clean`、`🔴 Blocker`、`Summary / Root Cause / Suggestion`；多条评论不要用同一开头（避免通篇 `I suggest`、`Consider`、`You should`）。
-5. **用短主谓宾直说**：碰到取决于契约/部署约定的情况，直接一句平实提问确认。
+1. **默认最短（1–2 句，10–35 词）**：评论挂在具体代码行上，作者眼前就是上下文。因果一目了然的问题，直接一句话点出原因，再一句发问或给方向，绝不铺垫背景。
+2. **仅在说不清时适度展开（3–4 短句，≤ 70 词）**：涉及多步调用时序、并发竞态、跨仓长度/偏移核算或实测复现数字时，才展开写最小输入和结果，把复杂原因交代清楚。
+3. **发前强制做“删词自检”**：起草完逐句反问——“删掉这个括号/函数名/测试名，作者还能不能一眼看懂原因？”能看懂就立刻删掉；不复述代码原文，不把“为什么某个单测没拦住”这类内部验证过程写进正文。
+4. **禁用 AI 标点与套话**：禁用破折号 `—`、长括号补充 `(...)`、分号拼长句；禁用 `Great PR!`、`Overall this looks clean`、`🔴 Blocker`、`Summary / Root Cause / Suggestion`；多条评论不要用同一开头（避免通篇 `I suggest`、`Consider`、`You should`）。
 
-参考语气（好例子，注意字数与克制程度）：
+参考语气（按问题复杂度分三级，由简到繁）：
 
-> When a host-only plugin implements `register_memory`, this staging buffer from `PinnedBufferPool` is passed to the plugin without being registered. Should we register/unregister it around the task, or are host-only plugins expected to accept unregistered host buffers?
+- **简单直接（1–2 句，一眼看懂）**：
+  > This staging buffer isn't registered with the external backend. Should we register it when the plugin implements `register_memory`?
 
-> `exists_async` currently includes the 512 B alignment padding between slices (678,656 B vs 658,944 B logical), which mismatches Mooncake's whole-object read size check. Should `exists_async` return only the sum of logical slice bytes while keeping the aligned storage layout?
+  > `BatchGetExternalAsync` already returns an empty guard for empty keys. Could we drop this outer empty check?
 
-> `BatchGetExternalAsync` already returns an empty guard for empty keys. Could we call it directly and drop this outer empty check?
+- **中等（2 句，需要交代直接后果）**：
+  > Should we check `MC_STORE_CAP_RANGE_WRITE` here like `batch_get_session_start` checks range-read support? Otherwise plugins without range writes still open `external_only` sessions and fail on the first range write.
+
+- **复杂核算/跨仓场景（3 短句，必须给出数字才说得清）**：
+  > With 78 slices of 8,448 B each, `exists_async` reports 678,656 B (including the 512 B alignment gaps) while slice reads return 658,944 B. Mooncake's whole-object read checks actual bytes against the queried size and rejects the mismatch. Should `exists_async` return only the logical slice byte sum?
 
 ## 5. 交付与安全发表（三段式校验）
 
